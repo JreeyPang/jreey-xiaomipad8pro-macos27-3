@@ -1,0 +1,25 @@
+diff --git a/tools/build-support/preflight.py b/tools/build-support/preflight.py
+index 3b36e060..d4653184 100644
+--- a/tools/build-support/preflight.py
++++ b/tools/build-support/preflight.py
+@@ -95,7 +95,7 @@ def linker_container(busybox):
+     imported = subprocess.run(['docker', 'import', '-', tag], input=archive.getvalue(), capture_output=True)
+     if imported.returncode:
+         return f'docker import failed: {imported.stderr.decode(errors="replace").strip()}'
+-    script = ('/busybox grep -E "^(CapEff|Seccomp):" /proc/self/status && /busybox mkdir -p /mnt && '
++    script = ('/busybox grep -E "^(CapEff|Seccomp|Seccomp_filters):" /proc/self/status && /busybox mkdir -p /mnt && '
+               '/busybox mount -t tmpfs none /mnt && echo mount-ok')
+     try:
+         result = subprocess.run([
+@@ -114,7 +114,10 @@ def linker_container(busybox):
+                if not caps >> bit & 1]
+     if missing:
+         return 'the container lacks ' + ', '.join(missing)
+-    if status.get('Seccomp', '').strip() != '0':
++    host_seccomp = dict(line.split(':', 1) for line in Path('/proc/self/status').read_text().splitlines() if ':' in line)
++    host_filters = int(host_seccomp.get('Seccomp_filters', '0').strip() or '0')
++    cont_filters = int(status.get('Seccomp_filters', '99').strip() or '99')
++    if status.get('Seccomp', '').strip() != '0' and cont_filters > host_filters:
+         return 'seccomp=unconfined did not take effect'
+     if 'mount-ok' not in result.stdout:
+         return f'a mount inside the container failed: {result.stderr.strip()}'

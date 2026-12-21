@@ -1,0 +1,55 @@
+# Strictly ignore proprietary Apple / Xiaomi binaries, device secrets, and build artifacts.
+# NEVER commit Apple files, Xiaomi firmware, device identity, or personal GPT/boot backups!
+
+# Proprietary archives & images
+*.dmg
+*.pkg
+*.ipsw
+*.img
+*.bin
+*.BIN
+*.sparse
+*.fat
+*.fd
+*.efi
+*.mbn
+*.fw
+*.elf
+*.fsm
+*.pack
+*.tar
+*.tar.gz
+*.tgz
+*.tar.zst
+*.zip
+*.7z
+*.vhdx
+
+# Device-specific secrets, backups & runtime state
+IDENTITY.BIN
+piano-memory.json
+piano-sensors.pack
+install-state.json
+backup.json
+gpt.bin
+table.txt
+trial-boot-report.log
+boot-target.img
+backup/
+identity/
+sensors/
+device-config/
+inputs/
+out-*/
+reset-*/
+install-*/
+rescue-*/
+ram-installer/
+
+# Logs & OS junk
+*.log
+*.tmp
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

@@ -137,7 +137,7 @@ class WinSerial(transport.Serial):
                         ) from None
                     time.sleep(0.2)
             offset += want
-        with Path(local).open('xb') as stream:
+        with Path(local).open('wb') as stream:
             stream.write(out)
             stream.flush()
             os.fsync(stream.fileno())

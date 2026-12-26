@@ -48,14 +48,26 @@ def main():
         sys.stderr.flush()
         sys.exit(2)
 
+    ser = None
+    last_exc = None
+    for _ in range(20):
+        try:
+            ser = serial.Serial(port_dev, 115200, timeout=0.02, write_timeout=60)
+            break
+        except (OSError, serial.SerialException) as exc:
+            last_exc = exc
+            time.sleep(0.5)
+    if ser is None:
+        sys.stderr.write(f'OPEN_ERR {port_dev}: {last_exc}\n')
+        sys.stderr.flush()
+        sys.exit(3)
+    ser.set_buffer_size(rx_size=4 * 1024 * 1024, tx_size=262144)
+
     srv = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
     srv.bind(('127.0.0.1', 0))
     srv.listen(1)
     tcp_port = srv.getsockname()[1]
-
-    ser = serial.Serial(port_dev, 115200, timeout=0.02, write_timeout=60)
-    ser.set_buffer_size(rx_size=4 * 1024 * 1024, tx_size=262144)
 
     sys.stderr.write(f'BRIDGE_READY {port_dev} {tcp_port}\n')
     sys.stderr.flush()

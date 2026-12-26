@@ -1,6 +1,6 @@
 # 小米平板 8 Pro（piano / SM8750）原生 macOS 27.3 双系统实战指南
 
-> 基于 [`counhopig/xiaomipad-8pro-macos-linux`](https://github.com/counhopig/xiaomipad-8pro-macos-linux)，在 **Windows 11（16 GB 内存宿主）+ WSL2 Ubuntu 24.04** 环境下，从零完成 **小米平板 8 Pro（16 + 512 GB，BOE 屏，国行 HyperOS OS4.0.6.0.XPYCNXM）** 原生 macOS 27.3（已无损原地升级至 **`26C62` 正式版 + 默认原生零转译 Metal V2**）与 Android A 槽（200 GiB 安卓 + 约 260 GiB macOS）持久化双系统构建、落盘、无损升级、引导验证与空间回收的完整实录。
+> 基于 [`counhopig/xiaomipad-8pro-macos-linux`](https://github.com/counhopig/xiaomipad-8pro-macos-linux)，在 **Windows 11（16 GB 内存宿主）+ WSL2 Ubuntu 24.04** 环境下，从零完成 **小米平板 8 Pro（16 + 512 GB，BOE 屏，国行 HyperOS OS4.0.6.0.XPYCNXM）** 原生 macOS 27.3（已无损原地升级至 **`v1.3.3` / `26C62` 正式版 + 默认原生零转译 Metal V2**）与 Android A 槽（200 GiB 安卓 + 约 260 GiB macOS）持久化双系统构建、落盘、无损升级、引导验证与空间回收的完整实录。
 
 > [!CAUTION]
 > **合规与隐私声明**
@@ -20,7 +20,7 @@
 | 双系统分区布局 | `android-macos`：**200 GiB Android (`userdata`)** + 1 GiB `macos_esp` + 8 MiB `macos_nvram` + **~260.26 GiB `macos`** |
 | 编译宿主机 | Windows 11 Pro，Intel Core i7-12700H（14C/20T），**16 GB 物理内存**，NVMe SSD |
 | Linux 构建环境 | WSL2 Ubuntu 24.04（`nestedVirtualization=true`，`memory=10GB`，`swap=16GB`，`PIANO_BUILD_JOBS=4`） |
-| 上游基准 | 首次安装：`68380b7e` + `f372f43c`（`26C5035r`）；**当前已原地升级：`1.0.0+`（`main` `b594c05e`，`26C62` 正式版 + 默认原生 Metal V2）** |
+| 上游基准 | 首次安装：`68380b7e` + `f372f43c`（`26C5035r`）；首次大升：`1.0.0+`（`b594c05e`）；**当前已原地升级：`v1.3.3`（`6b91b9ad`，`26C62` + 原生 Metal V2 + 真机启动与引导修复）** |
 
 > [!WARNING]
 > **切勿混用 Pad 6S Pro（`sheng` / SM8550）教程或脚本！**
@@ -64,6 +64,10 @@
    - 保留 Data 卷、账号数据与 200 GiB 安卓，通过 `tools/install update` + RAM `blkstream` 原地替换 System / Preboot 卷（`26C5035r → 26C62`）
    - `1.0.0` 单一原生 `ld64` 容器构建、在线 Rust 容器代理透传与 `mesa-v2` 分块浅克隆避坑
    - Windows TCP 环回串口桥接 + 分块 RX 校验重试（解决 `usbser.sys` 丢字节）与 `boot_a` 重合成全量回读验收
+6. **[06 — 无损原地升级至 `v1.3.3`（避开 `v1.3.2` 真机 Panic 与脚本兼容修复）](docs/06-upgrade-to-1.3.3.md)**
+   - 实机踩坑复盘：`v1.3.2` 的 `sm8750_sdam_map()` 永久映射导致 `piano_reset_init()` XNU Kernel Panic（Android 正常但 macOS 无法启动），上游 `v1.3.3`（`6b91b9ad`）已彻底修复
+   - `v1.3.3` 同步原生兼容高通 A/B 互换的 17/18 分区（`vm-bootsys_a/b`）GUID、修复 SDAM 试启动偏移与菜单 `boot-args` 优先级
+   - `26C62` 同基底无损原地更新（不动 `/dev/sda37` 与 Android）、Windows `usbser.sys` 串口竞争重试与 `wsl-update-wrapper.py` 备份覆写修复
 
 ---
 
@@ -76,7 +80,8 @@
 │   ├── 02-inputs-and-build.md                   # 输入文件、固件拆分、FDT 提取与构建
 │   ├── 03-dualboot-install-and-pitfalls.md      # 切 A 槽、流式写盘、试启动排障与永久引导
 │   ├── 04-post-install-backup-and-cleanup.md    # 验收清单、备份归档与 C 盘空间回收
-│   └── 05-upgrade-to-1.0.0-metal-v2.md          # 无损原地升级 1.0.0+（26C62 + 原生 Metal V2）实录
+│   ├── 05-upgrade-to-1.0.0-metal-v2.md          # 无损原地升级 1.0.0+（26C62 + 原生 Metal V2）实录
+│   └── 06-upgrade-to-1.3.3.md                   # 无损原地升级 v1.3.3 与 v1.3.2 实机 Panic 排障实录
 ├── patches/                                     # 历史补丁（1.0.0+ 已内置或移除 Darling，无需再打）
 │   ├── wsl2-preflight-seccomp.patch             # 旧版 Darling 方案下 preflight.py seccomp 兼容补丁
 │   └── arm64-parse-piano-reset-to-as-string.patch # piano_reset_init 字符串参数解析补丁（已合入 1.0.0）
